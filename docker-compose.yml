@@ -1,0 +1,63 @@
+version: "3.9"
+services:
+  server:
+    build: ./server
+    container_name: my_holb_server
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./logs/server:/var/log/app       # Persist logs to host
+    # networks:
+    #   - testnet
+  
+  client_fast:
+    build: ./client
+    container_name: my_client_fast
+    environment:
+      - CLIENT_NAME=ClientFast
+      - URL=fast
+    depends_on:
+      - server
+    volumes:
+      - ./logs/client1:/logs
+    # command: ["sh", "-c", "curl -v http://server:8080 > /logs/client_fast.log 2>&1"]
+    # networks:
+    #   - testnet
+
+  client_medium:
+    build: ./client
+    container_name: my_client_medium
+    environment:
+      - CLIENT_NAME=ClientMedium
+      - URL=medium
+    depends_on:
+      - server
+    volumes:
+      - ./logs/client2:/logs
+    # command: ["sh", "-c", "curl -v http://server:8080 > /logs/client_medium.log 2>&1"]
+    # networks:
+    #   - testnet
+
+  client_slow:
+    build: ./client
+    container_name: my_client_slow
+    environment:
+      - CLIENT_NAME=ClientSlow
+      - URL=slow
+    depends_on:
+      - server
+    volumes:
+      - ./logs/client3:/logs
+    # command: ["sh", "-c", "curl -v http://server:8080 > /logs/client_slow.log 2>&1"]
+    # networks:
+    #   - testnet
+
+  capture:
+    build: ./capture
+    container_name: packet_capture
+    network_mode: "host"
+    volumes:
+      - ./captures:/captures
+    command: ["tcpdump", "-i", "any", "-w", "/captures/http_traffic.pcap", "tcp port 8080"]
+# networks:
+#   testnet:
